@@ -12,6 +12,7 @@ Assign drivers to riders based on distance and ratings using priority queues.
 ```bash
 g++ src/rideshare.cpp -o rideshare
 ./rideshare
+```
 
 sample output:
 Dispatching Rides:
