@@ -1,30 +1,20 @@
-# 🚖 Ride-Sharing Dispatch Simulator  
+# Ride-Sharing Dispatch Simulator
 
-## 📌 Project Description  
-A C++ project that simulates a ride-sharing system by assigning drivers to riders based on **distance and ratings**.  
-Implements **queues and priority queues** to efficiently match drivers and maintain ride history.  
+## 📌 Project Concept
+Assign drivers to riders based on distance and ratings using priority queues.
 
----
+## ⚙️ Tech Requirements
+- Priority Queue for nearest driver
+- Match by distance & rating
+- Maintain ride history
 
-## ⚡ Features  
-- Add drivers with distance & rating.  
-- Match nearest drivers first (priority queue).  
-- If distance is same → higher rating driver is preferred.  
-- Assign drivers to riders dynamically.  
-- Maintain ride history.  
-
----
-
-## 🛠 Data Structures Used  
-- **Priority Queue (Min-Heap)** → for assigning drivers.  
-- **Queue** → to maintain ride history.  
-
----
-
-## 💻 How to Run  
-1. Clone the repository  
-   ```bash
-   git clone https://github.com/shyama-odedra/Ride-Sharing-Dispatch-Simulator.git
-   cd Ride-Sharing-Dispatch-Simulator
-   g++ rideshare.cpp -o rideshare
+## 🚀 How to Run
+```bash
+g++ src/rideshare.cpp -o rideshare
 ./rideshare
+
+Dispatching Rides:
+Assigning DriverD to Rider4 (Distance: 2, Rating: 5)
+Assigning DriverC to Rider3 (Distance: 2, Rating: 3)
+Assigning DriverA to Rider1 (Distance: 3, Rating: 4)
+Assigning DriverB to Rider2 (Distance: 5, Rating: 5)
