@@ -22,7 +22,7 @@ Implements **queues and priority queues** to efficiently match drivers and maint
 ---
 
 ## 💻 How to Run  
-1. Clone the repo  
+1. Clone the repository  
    ```bash
    git clone https://github.com/shyama-odedra/Ride-Sharing-Dispatch-Simulator.git
    cd Ride-Sharing-Dispatch-Simulator
