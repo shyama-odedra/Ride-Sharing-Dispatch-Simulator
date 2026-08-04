@@ -43,14 +43,14 @@ Open `index.html` directly in a browser — it's a single self-contained file, n
 ## 🚢 Deploy it (free options)
 
 **Netlify**
-1. [netlify.com](https://netlify.com) → **Add new site → Deploy manually**.
+1. [netlify.com]([https://netlify.com](https://ridesharingsimulator.netlify.app/)) → **Add new site → Deploy manually**.
 2. Drag the folder containing `index.html` into the drop zone.
 3. Netlify gives you a live URL instantly.
 
 **GitHub Pages**
 1. Push this repo to GitHub.
 2. Repo → **Settings → Pages** → Source: `Deploy from a branch` → Branch: `main`, folder: `/ (root)`.
-3. Live at `https://<username>.github.io/<repo-name>/`.
+3. Live at `https://<shyama-odedra>.github.io/<repo-name>/`.
 
 ## 🧠 What to say about it on your resume
 
