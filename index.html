@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ridewise Dispatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-base:#0F172A;
+    --surface:#1E293B;
+    --surface-2:#243247;
+    --ink:#F8FAFC;
+    --ink-dim:#94A3B8;
+    --ink-faint:#64748B;
+    --primary:#2563EB;
+    --primary-hover:#3B76F6;
+    --primary-bg:rgba(37,99,235,0.16);
+    --accent:#06B6D4;
+    --available-bg:rgba(34,197,94,0.15);
+    --available-text:#22C55E;
+    --occupied-bg:rgba(239,68,68,0.15);
+    --occupied-text:#EF4444;
+    --reserved-bg:rgba(245,158,11,0.15);
+    --reserved-text:#F59E0B;
+    --border:rgba(148,163,184,0.14);
+    --border-strong:rgba(148,163,184,0.26);
+    --radius:12px;
+    --font-display:'Manrope',sans-serif;
+    --font-body:'Inter',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg-base);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  ::selection{background:var(--primary);color:#fff;}
+  input:focus-visible, select:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+
+  nav.topbar{
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .topbar-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 24px;
+    height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:18px;
+    color:var(--ink);
+  }
+  .brand-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    display:flex;align-items:center;justify-content:center;
+    color:#0F172A;font-size:15px;font-weight:800;
+    flex:none;
+  }
+  .nav-links{display:flex;gap:28px;font-size:14px;font-weight:600;color:var(--ink-dim);}
+  .nav-links a{color:inherit;text-decoration:none;}
+  .nav-links a.active{color:var(--ink);}
+
+  header.top{padding:48px 0 8px;}
+  h1.title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(28px,4vw,40px);
+    margin:0 0 10px;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+  }
+  h1.title span{color:var(--accent);}
+  .subtitle{
+    max-width:580px;
+    color:var(--ink-dim);
+    font-size:15.5px;
+    margin:0 0 8px;
+  }
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin:28px 0 36px;
+  }
+  .stat{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px 20px;
+  }
+  .stat .num{
+    font-family:var(--font-display);
+    font-size:28px;
+    font-weight:800;
+    color:var(--ink);
+    line-height:1;
+  }
+  .stat .num.accent{color:var(--accent);}
+  .stat .lbl{
+    margin-top:8px;
+    font-size:13px;
+    color:var(--ink-dim);
+    font-weight:500;
+  }
+
+  main.grid{
+    display:grid;
+    grid-template-columns:1.55fr 1fr;
+    gap:20px;
+    padding-bottom:64px;
+    align-items:start;
+  }
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+  }
+  .panel-head{
+    padding:18px 22px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .panel-head h2{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:17px;
+    margin:0;
+    color:var(--ink);
+  }
+  .panel-head .count{
+    font-size:13px;
+    color:var(--ink-dim);
+    font-weight:500;
+  }
+  .panel-head .head-actions{display:flex;gap:8px;}
+
+  input[type=text], input[type=number]{
+    background:var(--bg-base);
+    border:1px solid var(--border-strong);
+    color:var(--ink);
+    padding:10px 13px;
+    border-radius:8px;
+    font-family:var(--font-body);
+    font-size:14px;
+    width:100%;
+  }
+  input::placeholder{color:var(--ink-faint);}
+  button{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:13.5px;
+    border-radius:8px;
+    border:1px solid var(--border-strong);
+    background:var(--surface-2);
+    color:var(--ink);
+    padding:10px 16px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, transform .05s ease;
+  }
+  button:hover{background:#2C3B54;border-color:var(--ink-faint);}
+  button:active{transform:scale(0.98);}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#F8FAFC;}
+  button.primary:hover{background:var(--primary-hover);}
+  button.ghost{background:transparent;}
+  button.small{padding:7px 12px;font-size:12.5px;}
+  button.full{width:100%;}
+  button:disabled{opacity:0.45;cursor:not-allowed;}
+  button:disabled:hover{background:var(--surface-2);border-color:var(--border-strong);}
+
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  thead th{
+    text-align:left;
+    font-size:12px;
+    color:var(--ink-dim);
+    font-weight:600;
+    padding:12px 22px;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+    background:var(--surface-2);
+  }
+  tbody td{
+    padding:14px 22px;
+    border-bottom:1px solid var(--border);
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr{transition:background .15s ease;}
+  tbody tr:hover{background:var(--surface-2);}
+  tbody tr.flash{animation:flash 1.1s ease;}
+  @keyframes flash{
+    0%{background:var(--primary-bg);}
+    100%{background:transparent;}
+  }
+  td.rank{color:var(--ink-faint);font-family:var(--font-display);font-weight:700;}
+  td.rider, td.driver{font-weight:600;color:var(--ink);}
+  td.stars{color:var(--reserved-text);letter-spacing:1px;}
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:99px;
+    background:var(--reserved-bg);
+    color:var(--reserved-text);
+  }
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .row-action{text-align:right;}
+  .empty-row td{padding:36px 22px;text-align:center;color:var(--ink-dim);font-size:13.5px;white-space:normal;}
+
+  .field-label{
+    display:block;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .field{margin-bottom:14px;}
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  form.add-form{padding:20px 22px;}
+
+  .activity{border-top:1px solid var(--border);}
+  .activity-head{
+    padding:16px 22px 4px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+  }
+  .activity-head h3{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:15px;
+    margin:0;
+    color:var(--ink);
+  }
+  .activity-head span{font-size:12px;color:var(--ink-dim);}
+  .activity-body{
+    height:280px;
+    overflow-y:auto;
+    padding:8px 22px 18px;
+    font-size:13px;
+  }
+  .activity-line{
+    display:flex;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px solid var(--border);
+    animation:fadeIn .35s ease;
+    align-items:flex-start;
+  }
+  .activity-line:last-child{border-bottom:none;}
+  .activity-line .dot{
+    width:7px;height:7px;border-radius:50%;
+    margin-top:6px;flex:none;
+    background:var(--ink-faint);
+  }
+  .activity-line.ok .dot{background:var(--available-text);}
+  .activity-line.warn .dot{background:var(--occupied-text);}
+  .activity-line.info .dot{background:var(--accent);}
+  .activity-line .msg{color:var(--ink-dim);}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+
+  footer{
+    border-top:1px solid var(--border);
+    padding:26px 0 48px;
+    color:var(--ink-faint);
+    font-size:13px;
+    text-align:center;
+  }
+
+  @media (max-width:880px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    main.grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark">R</span>Ridewise Dispatch</div>
+    <div class="nav-links">
+      <a href="#" class="active">Queue</a>
+      <a href="#">History</a>
+      <a href="#">Help</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="top">
+    <h1 class="title">Live dispatch <span>queue</span></h1>
+    <p class="subtitle">Every request is matched to the nearest driver. If two drivers are equally close, the higher-rated one goes first.</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="num" id="statPending">0</div><div class="lbl">Pending requests</div></div>
+    <div class="stat"><div class="num accent" id="statDispatched">0</div><div class="lbl">Dispatched</div></div>
+    <div class="stat"><div class="num" id="statAvgDistance">0</div><div class="lbl">Avg distance (km)</div></div>
+    <div class="stat"><div class="num" id="statAvgRating">0</div><div class="lbl">Avg driver rating</div></div>
+  </section>
+
+  <main class="grid">
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Dispatch queue</h2>
+        <div class="head-actions">
+          <button class="small" id="dispatchNextBtn">Dispatch next</button>
+          <button class="small primary" id="dispatchAllBtn">Dispatch all</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Rider</th>
+              <th>Driver</th>
+              <th>Distance</th>
+              <th>Rating</th>
+              <th>Status</th>
+              <th class="row-action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel" style="padding:0;">
+      <div class="panel-head">
+        <h2>Request a ride</h2>
+      </div>
+      <form class="add-form" id="requestForm">
+        <div class="field">
+          <label class="field-label">Rider name</label>
+          <input type="text" id="riderInput" placeholder="Rider5" required>
+        </div>
+        <div class="field">
+          <label class="field-label">Driver name</label>
+          <input type="text" id="driverInput" placeholder="DriverE" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Distance (km)</label>
+            <input type="number" id="distanceInput" min="1" placeholder="3" required>
+          </div>
+          <div class="field">
+            <label class="field-label">Driver rating</label>
+            <input type="number" id="ratingInput" min="1" max="5" placeholder="4" required>
+          </div>
+        </div>
+        <button type="submit" class="primary full">Add to queue</button>
+      </form>
+
+      <div class="activity">
+        <div class="activity-head">
+          <h3>Dispatch log</h3>
+          <span id="activityCount">0</span>
+        </div>
+        <div class="activity-body" id="activityBody"></div>
+      </div>
+    </aside>
+
+  </main>
+
+  <footer>
+    Ridewise Dispatch &middot; live queue demo
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // ---- priority queue: binary heap, mirrors the C++ Compare struct ----
+  // isHigherPriority(a,b): true if ride a should be dispatched before ride b
+  function isHigherPriority(a, b){
+    if(a.distance === b.distance) return a.rating > b.rating;
+    return a.distance < b.distance;
+  }
+
+  let heap = [];
+  let nextId = 1;
+  let dispatchedCount = 0;
+  let activitySeq = 0;
+
+  function swap(i, j){ const t = heap[i]; heap[i] = heap[j]; heap[j] = t; }
+
+  function siftUp(i){
+    while(i > 0){
+      const parent = Math.floor((i - 1) / 2);
+      if(isHigherPriority(heap[i], heap[parent])){ swap(i, parent); i = parent; }
+      else break;
+    }
+  }
+
+  function siftDown(i){
+    const n = heap.length;
+    while(true){
+      const left = 2 * i + 1, right = 2 * i + 2;
+      let best = i;
+      if(left < n && isHigherPriority(heap[left], heap[best])) best = left;
+      if(right < n && isHigherPriority(heap[right], heap[best])) best = right;
+      if(best === i) break;
+      swap(i, best);
+      i = best;
+    }
+  }
+
+  function pushRide(ride){
+    heap.push(ride);
+    siftUp(heap.length - 1);
+  }
+
+  function removeAt(i){
+    const n = heap.length;
+    swap(i, n - 1);
+    const removed = heap.pop();
+    if(i < heap.length){ siftDown(i); siftUp(i); }
+    return removed;
+  }
+
+  function popTop(){
+    if(heap.length === 0) return null;
+    return removeAt(0);
+  }
+
+  function sortedQueueView(){
+    return [...heap].sort((a, b) => isHigherPriority(a, b) ? -1 : (isHigherPriority(b, a) ? 1 : 0));
+  }
+
+  // ---- dispatch log ----
+  const activityBody = document.getElementById('activityBody');
+  const activityCount = document.getElementById('activityCount');
+
+  function log(message, kind){
+    activitySeq += 1;
+    const line = document.createElement('div');
+    line.className = 'activity-line ' + (kind || 'info');
+    line.innerHTML = `<span class="dot"></span><span class="msg">${escapeHtml(message)}</span>`;
+    activityBody.appendChild(line);
+    activityBody.scrollTop = activityBody.scrollHeight;
+    activityCount.textContent = activitySeq;
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function stars(rating){
+    const r = Math.max(0, Math.min(5, rating));
+    return '★'.repeat(r) + '☆'.repeat(5 - r);
+  }
+
+  function dispatch(ride){
+    dispatchedCount++;
+    log(`Assigning ${ride.driver} to ${ride.rider} (Distance: ${ride.distance}, Rating: ${ride.rating})`, 'ok');
+  }
+
+  // ---- rendering ----
+  const queueBody = document.getElementById('queueBody');
+  const statPending = document.getElementById('statPending');
+  const statDispatched = document.getElementById('statDispatched');
+  const statAvgDistance = document.getElementById('statAvgDistance');
+  const statAvgRating = document.getElementById('statAvgRating');
+  const dispatchNextBtn = document.getElementById('dispatchNextBtn');
+  const dispatchAllBtn = document.getElementById('dispatchAllBtn');
+
+  function render(flashId){
+    queueBody.innerHTML = '';
+    const ordered = sortedQueueView();
+
+    if(ordered.length === 0){
+      const tr = document.createElement('tr');
+      tr.className = 'empty-row';
+      tr.innerHTML = `<td colspan="7">No pending requests. Add one on the right.</td>`;
+      queueBody.appendChild(tr);
+    }
+
+    ordered.forEach((ride, idx) => {
+      const tr = document.createElement('tr');
+      if(ride.id === flashId) tr.className = 'flash';
+      tr.innerHTML = `
+        <td class="rank">${idx + 1}</td>
+        <td class="rider">${escapeHtml(ride.rider)}</td>
+        <td class="driver">${escapeHtml(ride.driver)}</td>
+        <td>${ride.distance} km</td>
+        <td class="stars">${stars(ride.rating)}</td>
+        <td><span class="pill">Pending</span></td>
+        <td class="row-action"><button class="small act-cancel" data-id="${ride.id}">Cancel</button></td>
+      `;
+      queueBody.appendChild(tr);
+    });
+
+    const pendingCount = heap.length;
+    const avgDistance = pendingCount ? (heap.reduce((s, r) => s + r.distance, 0) / pendingCount) : 0;
+    const avgRating = pendingCount ? (heap.reduce((s, r) => s + r.rating, 0) / pendingCount) : 0;
+
+    statPending.textContent = pendingCount;
+    statDispatched.textContent = dispatchedCount;
+    statAvgDistance.textContent = pendingCount ? avgDistance.toFixed(1) : '0';
+    statAvgRating.textContent = pendingCount ? avgRating.toFixed(1) : '0';
+
+    dispatchNextBtn.disabled = pendingCount === 0;
+    dispatchAllBtn.disabled = pendingCount === 0;
+  }
+
+  queueBody.addEventListener('click', function(e){
+    const btn = e.target.closest('.act-cancel');
+    if(!btn) return;
+    const id = Number(btn.dataset.id);
+    const idx = heap.findIndex(r => r.id === id);
+    if(idx === -1) return;
+    const removed = removeAt(idx);
+    log(`Cancelled request from ${removed.rider}`, 'warn');
+    render();
+  });
+
+  document.getElementById('requestForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const rider = document.getElementById('riderInput').value.trim();
+    const driver = document.getElementById('driverInput').value.trim();
+    const distance = parseInt(document.getElementById('distanceInput').value, 10);
+    const rating = parseInt(document.getElementById('ratingInput').value, 10);
+    if(!rider || !driver || !distance || !rating) return;
+    const ride = { id: nextId++, rider, driver, distance, rating: Math.max(1, Math.min(5, rating)) };
+    pushRide(ride);
+    log(`${rider} requested a ride, matched candidate ${driver}`, 'info');
+    render(ride.id);
+    e.target.reset();
+    document.getElementById('riderInput').focus();
+  });
+
+  dispatchNextBtn.addEventListener('click', function(){
+    const top = popTop();
+    if(!top){ log('Queue is empty', 'warn'); render(); return; }
+    dispatch(top);
+    render();
+  });
+
+  dispatchAllBtn.addEventListener('click', function(){
+    if(heap.length === 0){ log('Queue is empty', 'warn'); return; }
+    while(heap.length > 0){
+      dispatch(popTop());
+    }
+    render();
+  });
+
+  function seedDemo(){
+    pushRide({ id: nextId++, rider: 'Rider1', driver: 'DriverA', distance: 3, rating: 4 });
+    pushRide({ id: nextId++, rider: 'Rider2', driver: 'DriverB', distance: 5, rating: 5 });
+    pushRide({ id: nextId++, rider: 'Rider3', driver: 'DriverC', distance: 2, rating: 3 });
+    pushRide({ id: nextId++, rider: 'Rider4', driver: 'DriverD', distance: 2, rating: 5 });
+  }
+
+  seedDemo();
+  log('Queue initialized with 4 pending requests', 'info');
+  render();
+})();
+</script>
+</body>
+</html>
